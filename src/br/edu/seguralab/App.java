@@ -124,6 +124,7 @@ public class App {
         throw new Erro(401,"Selecione um perfil de demonstracao.");
     }
     private static String json(String s) {
+        if (s == null) return "null";
         StringBuilder b=new StringBuilder("\"");
         for(char c:s.toCharArray()) switch(c) {
             case '\\' -> b.append("\\\\"); case '"' -> b.append("\\\""); case '\n' -> b.append("\\n"); case '\r' -> b.append("\\r"); case '\t' -> b.append("\\t");
@@ -169,7 +170,7 @@ public class App {
             if(metodo.equals("GET") && Set.of("/","/index.html","/app.js","/styles.css").contains(path)) {
                 String arquivo=path.equals("/")?"index.html":path.substring(1);
                 String tipo=arquivo.endsWith(".js")?"application/javascript":arquivo.endsWith(".css")?"text/css":"text/html";
-                resposta(ex,200,tipo,Files.readString(Path.of("web",arquivo))); return;
+                resposta(ex,200,tipo,Files.readString(Path.of("web",arquivo),StandardCharsets.UTF_8)); return;
             }
             if(path.equals("/api/perfil") && metodo.equals("POST")) {
                 String perfil=corpo(ex).get("perfil");
