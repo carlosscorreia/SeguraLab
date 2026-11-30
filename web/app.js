@@ -15,7 +15,7 @@ function cartao(c) {
   const top=document.createElement('div'); top.className='chamado-top';
   const codigo=document.createElement('span'); codigo.className='codigo'; codigo.textContent='#'+c.id; top.append(codigo,prioridade(c.prioridade));
   const h=document.createElement('h3'); h.textContent=c.titulo;
-  const descricao=document.createElement('p'); descricao.innerHTML=c.descricao;
+  const descricao=document.createElement('p'); descricao.textContent=c.descricao;
   const rodape=document.createElement('div'); rodape.className='chamado-foot';
   const autor=document.createElement('span'); autor.textContent='Solicitante: '+c.autor;
   const btn=document.createElement('button'); btn.className='secondary'; btn.textContent='Ver detalhes'; btn.addEventListener('click',()=>detalhar(String(c.id)));
