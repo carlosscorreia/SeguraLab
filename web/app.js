@@ -2,8 +2,13 @@
 const $ = id => document.getElementById(id);
 async function api(path, options={}) {
   const res = await fetch('/api'+path, options);
-  const body = await res.json();
-  if (!res.ok) throw new Error(body.erro || 'Falha na solicitação');
+  let body;
+  try { body = await res.json(); }
+  catch {
+    if (!res.ok) throw new Error('Falha na solicitação');
+    throw new Error('Resposta inválida do servidor');
+  }
+  if (!res.ok) throw new Error((body && body.erro) || 'Falha na solicitação');
   return body;
 }
 function post(path, campos) { return api(path,{method:'POST',body:new URLSearchParams(campos)}); }
