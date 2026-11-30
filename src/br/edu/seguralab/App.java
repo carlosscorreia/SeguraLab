@@ -89,9 +89,9 @@ public class App {
         }
     }
     private Chamado criar(Persona pessoa, Map<String,String> form) throws SQLException {
-        String titulo = form.getOrDefault("titulo", "");
-        String descricao = form.getOrDefault("descricao", "");
-        String prioridade = form.getOrDefault("prioridade", "MEDIA");
+        String titulo = form.getOrDefault("titulo", "").strip();
+        String descricao = form.getOrDefault("descricao", "").replace("\r\n", "\n").replace('\r', '\n').strip();
+        String prioridade = form.getOrDefault("prioridade", "MEDIA").strip();
         int id;
         try (Statement s = db.createStatement(); ResultSet r = s.executeQuery("SELECT MAX(id) FROM chamados")) { r.next(); id=r.getInt(1)+1; }
         inserir(id,pessoa.id,titulo,descricao,prioridade);
