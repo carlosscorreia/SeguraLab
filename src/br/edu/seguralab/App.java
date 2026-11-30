@@ -40,11 +40,21 @@ public class App {
         return new Chamado(r.getInt("id"),r.getString("autor"),r.getString("titulo"),r.getString("descricao"),r.getString("prioridade"));
     }
     private List<Chamado> buscar(Persona pessoa, String termo) throws SQLException {
-        String sql = "SELECT * FROM chamados WHERE " + (pessoa.admin ? "1=1" : "autor='" + pessoa.id + "'")
-            + " AND LOWER(titulo) LIKE '%" + termo.toLowerCase(Locale.ROOT) + "%' ORDER BY id";
+        String filtro = "%" + termo.toLowerCase(Locale.ROOT) + "%";
+        String sql = pessoa.admin
+            ? "SELECT id, autor, titulo, descricao, prioridade FROM chamados WHERE LOWER(titulo) LIKE ? ORDER BY id"
+            : "SELECT id, autor, titulo, descricao, prioridade FROM chamados WHERE autor = ? AND LOWER(titulo) LIKE ? ORDER BY id";
         List<Chamado> lista = new ArrayList<>();
-        try (Statement s = db.createStatement(); ResultSet r = s.executeQuery(sql)) {
-            while (r.next()) lista.add(ler(r));
+        try (PreparedStatement p = db.prepareStatement(sql)) {
+            if (pessoa.admin) {
+                p.setString(1, filtro);
+            } else {
+                p.setString(1, pessoa.id);
+                p.setString(2, filtro);
+            }
+            try (ResultSet r = p.executeQuery()) {
+                while (r.next()) lista.add(ler(r));
+            }
         }
         return lista;
     }
