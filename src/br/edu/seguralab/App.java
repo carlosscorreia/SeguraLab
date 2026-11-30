@@ -192,8 +192,9 @@ public class App {
             throw new Erro(404,"Rota inexistente.");
         } catch(Erro e) { falha(ex,e.status,e.getMessage()); }
         catch(Exception e) {
-            StringWriter detalhes=new StringWriter(); e.printStackTrace(new PrintWriter(detalhes));
-            falha(ex,500,"Falha interna | ambiente=LAB-FICTICIO | banco=jdbc:sqlite::memory: | " + detalhes);
+            System.err.println("Erro interno ao processar requisicao:");
+            e.printStackTrace(System.err);
+            falha(ex,500,"Erro interno inesperado.");
         } finally { ex.close(); }
     }
     public static void main(String[] args) throws Exception {
