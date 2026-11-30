@@ -88,10 +88,24 @@ public class App {
             }
         }
     }
+    private static boolean contemControleInvalido(String texto, boolean permitirQuebraLinha) {
+        for (int i = 0; i < texto.length(); i++) {
+            char c = texto.charAt(i);
+            if (c == '\n' && permitirQuebraLinha) continue;
+            if (c < 32 || c == 127) return true;
+        }
+        return false;
+    }
     private Chamado criar(Persona pessoa, Map<String,String> form) throws SQLException {
         String titulo = form.getOrDefault("titulo", "").strip();
         String descricao = form.getOrDefault("descricao", "").replace("\r\n", "\n").replace('\r', '\n').strip();
         String prioridade = form.getOrDefault("prioridade", "MEDIA").strip();
+        if (titulo.length() < 3 || titulo.length() > 80 || contemControleInvalido(titulo, false)) {
+            throw new Erro(400, "Titulo deve ter entre 3 e 80 caracteres validos.");
+        }
+        if (descricao.length() < 5 || descricao.length() > 400 || contemControleInvalido(descricao, true)) {
+            throw new Erro(400, "Descricao deve ter entre 5 e 400 caracteres validos.");
+        }
         int id;
         try (Statement s = db.createStatement(); ResultSet r = s.executeQuery("SELECT MAX(id) FROM chamados")) { r.next(); id=r.getInt(1)+1; }
         inserir(id,pessoa.id,titulo,descricao,prioridade);
