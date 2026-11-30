@@ -81,6 +81,9 @@ public class App {
             try (ResultSet r = p.executeQuery()) {
                 if (!r.next()) throw new Erro(404,"Chamado nao encontrado.");
                 Chamado c = ler(r);
+                if (!pessoa.admin && !pessoa.id.equals(c.autor)) {
+                    throw new Erro(403, "Acesso proibido a este chamado.");
+                }
                 return c;
             }
         }
