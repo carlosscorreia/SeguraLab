@@ -115,12 +115,18 @@ public class App {
         inserir(id,pessoa.id,titulo,descricao,prioridade);
         return new Chamado(id,pessoa.id,titulo,descricao,prioridade);
     }
-    private Persona persona(HttpExchange ex) {
+    private static String tokenCookie(HttpExchange ex) {
         String cookie = ex.getRequestHeaders().getFirst("Cookie");
-        if (cookie != null) for (String item: cookie.split(";")) {
-            String[] kv = item.trim().split("=",2);
-            if (kv.length==2 && kv[0].equals("LABSESSION") && sessoes.containsKey(kv[1])) return sessoes.get(kv[1]);
+        if (cookie == null) return null;
+        for (String item : cookie.split(";")) {
+            String[] kv = item.trim().split("=", 2);
+            if (kv.length == 2 && kv[0].equals("LABSESSION")) return kv[1];
         }
+        return null;
+    }
+    private Persona persona(HttpExchange ex) {
+        String token = tokenCookie(ex);
+        if (token != null && sessoes.containsKey(token)) return sessoes.get(token);
         throw new Erro(401,"Selecione um perfil de demonstracao.");
     }
     private static String json(String s) {
@@ -176,6 +182,8 @@ public class App {
                 String perfil=corpo(ex).get("perfil");
                 Persona p="admin".equals(perfil)?ADMIN:"bia".equals(perfil)?ALUNA:null;
                 if(p==null) throw new Erro(400,"Perfil inexistente.");
+                String anterior = tokenCookie(ex);
+                if (anterior != null) sessoes.remove(anterior);
                 String token=UUID.randomUUID().toString(); sessoes.put(token,p);
                 ex.getResponseHeaders().add("Set-Cookie","LABSESSION="+token+"; Path=/; HttpOnly; SameSite=Strict");
                 enviar(ex,200,json(p)); return;
