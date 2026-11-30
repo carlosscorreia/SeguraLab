@@ -162,6 +162,9 @@ public class App {
         ex.getResponseHeaders().set("Content-Type",tipo+"; charset=UTF-8");
         ex.getResponseHeaders().set("Cache-Control","no-store");
         ex.getResponseHeaders().set("X-Content-Type-Options","nosniff");
+        ex.getResponseHeaders().set("X-Frame-Options","DENY");
+        ex.getResponseHeaders().set("Referrer-Policy","no-referrer");
+        ex.getResponseHeaders().set("Content-Security-Policy","default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'");
         ex.sendResponseHeaders(status,b.length); ex.getResponseBody().write(b);
     }
     private static void enviar(HttpExchange ex,int status,String texto) throws IOException { resposta(ex,status,"application/json",texto); }
