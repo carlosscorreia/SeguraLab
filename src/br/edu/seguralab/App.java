@@ -39,11 +39,17 @@ public class App {
     private static Chamado ler(ResultSet r) throws SQLException {
         return new Chamado(r.getInt("id"),r.getString("autor"),r.getString("titulo"),r.getString("descricao"),r.getString("prioridade"));
     }
+    private static String escaparLike(String termo) {
+        return termo.toLowerCase(Locale.ROOT)
+            .replace("\\", "\\\\")
+            .replace("%", "\\%")
+            .replace("_", "\\_");
+    }
     private List<Chamado> buscar(Persona pessoa, String termo) throws SQLException {
-        String filtro = "%" + termo.toLowerCase(Locale.ROOT) + "%";
+        String filtro = "%" + escaparLike(termo) + "%";
         String sql = pessoa.admin
-            ? "SELECT id, autor, titulo, descricao, prioridade FROM chamados WHERE LOWER(titulo) LIKE ? ORDER BY id"
-            : "SELECT id, autor, titulo, descricao, prioridade FROM chamados WHERE autor = ? AND LOWER(titulo) LIKE ? ORDER BY id";
+            ? "SELECT id, autor, titulo, descricao, prioridade FROM chamados WHERE LOWER(titulo) LIKE ? ESCAPE '\\' ORDER BY id"
+            : "SELECT id, autor, titulo, descricao, prioridade FROM chamados WHERE autor = ? AND LOWER(titulo) LIKE ? ESCAPE '\\' ORDER BY id";
         List<Chamado> lista = new ArrayList<>();
         try (PreparedStatement p = db.prepareStatement(sql)) {
             if (pessoa.admin) {
