@@ -88,6 +88,7 @@ public class App {
             }
         }
     }
+    private static final Set<String> PRIORIDADES = Set.of("BAIXA", "MEDIA", "ALTA");
     private static boolean contemControleInvalido(String texto, boolean permitirQuebraLinha) {
         for (int i = 0; i < texto.length(); i++) {
             char c = texto.charAt(i);
@@ -99,15 +100,18 @@ public class App {
     private Chamado criar(Persona pessoa, Map<String,String> form) throws SQLException {
         String titulo = form.getOrDefault("titulo", "").strip();
         String descricao = form.getOrDefault("descricao", "").replace("\r\n", "\n").replace('\r', '\n').strip();
-        String prioridade = form.getOrDefault("prioridade", "MEDIA").strip();
+        String prioridade = form.getOrDefault("prioridade", "").strip();
         if (titulo.length() < 3 || titulo.length() > 80 || contemControleInvalido(titulo, false)) {
             throw new Erro(400, "Titulo deve ter entre 3 e 80 caracteres validos.");
         }
         if (descricao.length() < 5 || descricao.length() > 400 || contemControleInvalido(descricao, true)) {
             throw new Erro(400, "Descricao deve ter entre 5 e 400 caracteres validos.");
         }
+        if (!PRIORIDADES.contains(prioridade)) {
+            throw new Erro(400, "Prioridade invalida. Valores aceitos: BAIXA, MEDIA e ALTA.");
+        }
         int id;
-        try (Statement s = db.createStatement(); ResultSet r = s.executeQuery("SELECT MAX(id) FROM chamados")) { r.next(); id=r.getInt(1)+1; }
+        try (Statement s = db.createStatement(); ResultSet r = s.executeQuery("SELECT COALESCE(MAX(id), 100) + 1 FROM chamados")) { r.next(); id=r.getInt(1); }
         inserir(id,pessoa.id,titulo,descricao,prioridade);
         return new Chamado(id,pessoa.id,titulo,descricao,prioridade);
     }
