@@ -64,9 +64,19 @@ public class App {
         }
         return lista;
     }
+    private static int parseProtocolo(String numero) {
+        if (numero == null || !numero.matches("[1-9][0-9]*")) {
+            throw new Erro(400, "Protocolo invalido.");
+        }
+        try {
+            return Integer.parseInt(numero);
+        } catch (NumberFormatException e) {
+            throw new Erro(400, "Protocolo invalido.");
+        }
+    }
     private Chamado detalhar(Persona pessoa, String numero) throws SQLException {
-        int id = Integer.parseInt(numero);
-        try (PreparedStatement p = db.prepareStatement("SELECT * FROM chamados WHERE id=?")) {
+        int id = parseProtocolo(numero);
+        try (PreparedStatement p = db.prepareStatement("SELECT id, autor, titulo, descricao, prioridade FROM chamados WHERE id = ?")) {
             p.setInt(1,id);
             try (ResultSet r = p.executeQuery()) {
                 if (!r.next()) throw new Erro(404,"Chamado nao encontrado.");
