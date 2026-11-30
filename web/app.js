@@ -40,7 +40,7 @@ async function selecionar(){
 $('perfil').addEventListener('change',selecionar);
 $('busca').addEventListener('submit',e=>{e.preventDefault(); limparAviso(); listar();});
 $('atualizar').addEventListener('click',()=>{limparAviso(); listar();});
-$('consulta').addEventListener('submit',e=>{e.preventDefault(); limparAviso(); detalhar($('protocolo').value);});
+$('consulta').addEventListener('submit',e=>{e.preventDefault(); limparAviso(); detalhar($('protocolo').value.trim());});
 $('novo').addEventListener('submit',async e=>{ e.preventDefault(); limparAviso();
   try { const c=await post('/chamados',{titulo:$('titulo').value,descricao:$('descricao').value,prioridade:$('prioridade').value}); $('novo').reset(); $('termo').value=''; aviso('Chamado #'+c.id+' registrado.'); await listar(); }
   catch(err){aviso(err.message,true);}
